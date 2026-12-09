@@ -1,0 +1,14 @@
+{
+  "name": "end-of-year-awards-2026",
+  "version": "1.0.0",
+  "description": "Private voting and ceremony app for End of Year Awards 2026",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
