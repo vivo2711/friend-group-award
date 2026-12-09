@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Awards Admin</title><link rel=stylesheet href=style.css>
+<div class=wrap><h1>Admin</h1><input id=k type=password placeholder="Admin key"><button onclick=load()>Enter</button><div id=a></div></div>
+<script>
+const api=(p,b)=>fetch('/api/a/'+p+'?k='+encodeURIComponent(k.value),b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
+async function load(){const s=await api('state');if(s.error)return a.innerHTML='<p>'+s.error+'</p>';
+ a.innerHTML=`<div class=card><h3>Status: voting ${s.open?'OPEN':'CLOSED'} · ${s.ballots}/${s.people.length} voted</h3>
+ <button onclick="tog(${!s.open})">${s.open?'Close':'Open'} voting</button></div>
+ <div class=card><h3>Voters (send each their private link)</h3>${s.voters.map(v=>`<p>${v.voted?'✅':'⬜'} ${v.name}<br><small>${location.origin}/vote?t=${v.token}</small></p>`).join('')}</div>
+ <div class=card><h3>Participants (one per line)</h3><textarea id=p rows=7>${s.people.join('\n')}</textarea>
+ <h3>Categories (one per line, last = final award)</h3><textarea id=c rows=12>${s.cats.join('\n')}</textarea>
+ <label><input type=checkbox id=sf ${s.self?'checked':''} style="width:auto"> Allow self-voting</label><br><br><button onclick=cfg()>Save (only before votes)</button></div>
+ <div class=card><h3>Unlock results (deliberate)</h3><small>Type: REVEAL THE WINNERS</small><input id=ph><button onclick=ul()>Unlock</button><div id=ties></div></div>
+ <div class=card><a href="/ceremony" style="color:#d4af37">Open ceremony screen</a><br><small>Needs your admin key and unlocked results.</small></div>
+ <div class=card><h3>Danger</h3><small>Type RESET</small><input id=rs><button onclick=rst()>Reset event</button></div>`;}
+const tog=async o=>{await api('open',{open:o});load()};
+const cfg=async()=>{const r=await api('config',{people:p.value.split('\n'),cats:c.value.split('\n'),self:sf.checked});alert(r.error||'Saved');load()};
+const ul=async()=>{const r=await api('unlock',{phrase:ph.value});if(r.error)return alert(r.error);const t=await api('ties');
+ ties.innerHTML=t.length?t.map(x=>`<p>TIE: ${x.cat}<br>${x.names.map(n=>`<button onclick="res(${x.i},'${n}')">${n} wins</button>`).join(' ')}</p>`).join(''):'<p>Unlocked. No ties.</p>'};
+const res=async(i,name)=>{await api('resolve',{i,name});ul()};
+const rst=async()=>{const r=await api('reset',{phrase:rs.value});alert(r.error||'Reset');load()};
+</script>
