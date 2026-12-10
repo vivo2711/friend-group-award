@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Awards 2026 - Vote</title><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Cormorant+Garamond:wght@400;600&display=swap" rel=stylesheet><link rel=stylesheet href=style.css><script src=trophy.js></script>
+<div class="wrap center" id=app></div>
+<script>
+const t=new URLSearchParams(location.search).get('t'),A=document.getElementById('app');
+let d,s=-1,n,picks=[],L=[];
+const msg=h=>A.innerHTML='<div class="fade">'+TROPHY+h+(d&&!d.error?FORM():'')+'</div>';
+const FORM=()=>`<div class=card style="text-align:left"><h3>Add to the lore</h3><small>Quotes, incidents, allegations. Anonymous, and nothing shows until the admin approves it.</small><select id=ty>${Object.entries(TYPES).map(([k,v])=>`<option value=${k}>${v}</option>`).join('')}</select><textarea id=tx rows=3 maxlength=280 placeholder="What happened, or what was said?"></textarea><input type=text id=wh maxlength=40 placeholder="Who is it about? (optional)"><button onclick=sub()>Submit</button> <small id=sm></small></div>`;
+async function sub(){const j=await(await fetch('/api/submit',{method:'POST',body:JSON.stringify({t,type:ty.value,text:tx.value,who:wh.value})})).json();sm.textContent=j.ok?'Sent for approval ✓':j.error;if(j.ok){tx.value='';wh.value=''}}
+fetch('/api/ballot?t='+t).then(r=>r.json()).then(x=>{d=x;
+ if(d.error)return msg('<h1>Awards 2026</h1><p>This link is not valid.</p>');
+ if(d.voted)return msg('<h1>Thank you, '+d.name+'</h1><div class=orn></div><p>Your vote is sealed.<br>See you at the ceremony.</p>');
+ if(!d.open)return msg('<h1>Hello, '+d.name+'</h1><div class=orn></div><p>Voting is not open yet.<br><small>Come back to this same link.</small></p>');
+ n=d.cats.length;L=d.people.filter(p=>d.self||p!==d.name);R()});
+const go=i=>{s=i;R()};
+const pick=j=>{picks[s]=L[j];R();setTimeout(()=>go(s+1),250)};
+function R(){
+ if(s<0)A.innerHTML=`<div class=fade>${TROPHY}<h3>End of Year</h3><h1>Awards 2026</h1><div class=orn></div><p>Welcome, ${d.name}.</p><p><small>${n} awards · anonymous · one ballot, no take-backs${d.self?' · self-votes allowed':''}</small></p><br><button class=btn onclick=go(0)>Begin</button></div>`;
+ else if(s<n)A.innerHTML=`<div class=fade style="text-align:left"><div class=bar><i style="width:${s/n*100}%"></i></div><small>Award ${s+1} of ${n}</small><h2>${d.cats[s]}</h2><div class=chips>${L.map((p,j)=>`<button class="chip ${picks[s]==p?'on':''}" onclick=pick(${j})>${p}</button>`).join('')}</div><div class=nav><button class=ghost ${s?'':'disabled'} onclick=go(s-1)>Back</button>${picks[s]?`<button onclick=go(s+1)>Next</button>`:''}</div></div>`;
+ else A.innerHTML=`<div class=fade style="text-align:left"><h2>Review your ballot</h2><small>Tap any row to change it.</small><div class=card>${d.cats.map((c,i)=>`<div class=row onclick=go(${i}) style=cursor:pointer><span class=sm>${c}</span><b style="color:var(--g)">${picks[i]||'—'}</b></div>`).join('')}</div><p id=m class=sm></p><div class=nav><button class=ghost onclick=go(n-1)>Back</button><button class=btn onclick=submit()>Submit final ballot</button></div></div>`}
+async function submit(){if(picks.length<n||picks.includes(undefined))return m.textContent='Some awards still need a pick.';
+ if(!confirm('Submit? You cannot change it later.'))return;
+ const j=await(await fetch('/api/vote',{method:'POST',body:JSON.stringify({t,picks})})).json();j.ok?location.reload():m.textContent=j.error}
+</script>

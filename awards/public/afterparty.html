@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Awards 2026 · Afterparty</title><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Cormorant+Garamond:wght@400;600&display=swap" rel=stylesheet><link rel=stylesheet href=style.css><script src=trophy.js></script>
+<div class=wrap id=app><p class=center>Loading…</p></div>
+<script>
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+fetch('/api/archive').then(r=>r.json()).then(a=>{
+ if(a.error)return app.innerHTML='<div class=center>'+TROPHY+'<h1>Afterparty</h1><p>Locked until the ceremony ends.</p></div>';
+ const g={};a.content.forEach(c=>(g[c.type]=g[c.type]||[]).push(c));
+ app.innerHTML=`<div class="center fade">${TROPHY}<h3>The Afterparty</h3><h1>Awards ${a.year}</h1><small>${a.people.map(esc).join(' · ')} · ${a.total} ballots</small><div class=orn></div></div>
+ <h2>The Winners</h2>${a.cats.map(c=>`<div class=card><small>${esc(c.title)}</small><h2 style="margin:.2em 0">${c.tied?'Tie · ':''}${c.winners.map(esc).join(' &amp; ')}</h2><small>${c.rank.filter(r=>!c.winners.includes(r.name)).map(r=>esc(r.name)+' ('+r.votes+')').join(' · ')}</small></div>`).join('')}
+ <h2>The Numbers</h2>${a.stats.map(s=>`<div class=card><h3>${esc(s.title)}</h3>${esc(s.text)}</div>`).join('')}
+ ${Object.keys(g).map(k=>`<h2>${TYPES[k]||k}</h2>${g[k].map(c=>`<div class=card>“${esc(c.text)}”${c.who?`<br><small>— ${esc(c.who)}</small>`:''}</div>`).join('')}`).join('')}`});
+</script>
