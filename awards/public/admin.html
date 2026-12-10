@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Awards Admin</title><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Cormorant+Garamond:wght@400;600&display=swap" rel=stylesheet><link rel=stylesheet href=style.css><script src=trophy.js></script>
+<div class=wrap><div class=center>
+<script>document.write(TROPHY)</script><h3>Awards 2026</h3><h1>Control Room</h1><div class=orn></div></div>
+<div class=card><input id=k type=password placeholder="Admin key"><button class=btn onclick=load()>Enter</button></div><div id=a></div></div>
+<script>
+const api=(p,b)=>fetch('/api/a/'+p+'?k='+encodeURIComponent(k.value),b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
+k.addEventListener('keydown',e=>e.key=='Enter'&&load());
+const cp=(el,u)=>{navigator.clipboard.writeText(u);el.textContent='Copied';setTimeout(()=>el.textContent='Copy',1200)};
+async function load(){const s=await api('state');if(s.error)return a.innerHTML='<div class=card>'+s.error+'</div>';
+ const v=s.voters.filter(x=>x.voted).length;
+ a.innerHTML=`<div class="card fade"><h3>Voting</h3><p><span class="pill ${s.open?'':'off'}">${s.open?'OPEN':'CLOSED'}</span> &nbsp; ${v} of ${s.people.length} voted</p>
+ <div class=bar><i style="width:${v/s.people.length*100}%"></i></div><br><button onclick="tog(${!s.open})">${s.open?'Close voting':'Open voting'}</button></div>
+ <div class=card><h3>Voters</h3>${s.voters.map(x=>{const u=location.origin+'/vote?t='+x.token;return `<div class=row><span><span class="pill ${x.voted?'':'off'}">${x.voted?'VOTED':'WAITING'}</span> &nbsp;${x.name}</span><button onclick="cp(this,'${u}')">Copy</button></div>`}).join('')}<small>Copy each person's private link and send it to them.</small></div>
+ <div class=card><h3>Setup</h3><small>Participants, one per line</small><textarea id=p rows=7>${s.people.join('\n')}</textarea><small>Categories, one per line (last = final award)</small><textarea id=c rows=12>${s.cats.join('\n')}</textarea>
+ <p><label><input type=checkbox id=sf ${s.self?'checked':''} style="width:auto"> Allow self-voting</label></p><button onclick=cfg()>Save (only before votes)</button></div>
+ <div class=card><h3>Unlock results</h3><small>Type REVEAL THE WINNERS after closing voting</small><input type=text id=ph><button onclick=ul()>Unlock</button><div id=ties></div></div>
+ <div class=card><h3>Ceremony</h3><a href=/ceremony target=_blank style="color:var(--g)">Open ceremony screen</a><br><small>Needs your admin key and unlocked results.</small></div>
+ <div class=card><h3>Danger zone</h3><small>Type RESET to wipe all votes</small><input type=text id=rs><button onclick=rst()>Reset event</button></div>`}
+const tog=async o=>{await api('open',{open:o});load()};
+const cfg=async()=>{const r=await api('config',{people:p.value.split('\n'),cats:c.value.split('\n'),self:sf.checked});alert(r.error||'Saved');load()};
+const ul=async()=>{const r=await api('unlock',{phrase:ph.value});if(r.error)return alert(r.error);const t=await api('ties');
+ ties.innerHTML=t.length?t.map(x=>`<p>TIE: ${x.cat}<br>${x.names.map(n=>`<button onclick="res(${x.i},'${n}')">${n} wins</button>`).join(' ')}</p>`).join(''):'<p class=sm>Unlocked. No ties.</p>'};
+const res=async(i,name)=>{await api('resolve',{i,name});ul()};
+const rst=async()=>{const r=await api('reset',{phrase:rs.value});alert(r.error||'Reset');load()};
+</script>
