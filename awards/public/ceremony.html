@@ -121,7 +121,7 @@ body.open .curtain.l{transform:translateX(-102%)}body.open .curtain.r{transform:
 
 <script>
 /* ============ data / logic (same API as before) ============ */
-const K=prompt('Admin key'),q=(p,i)=>fetch(`/api/c/${p}?k=${encodeURIComponent(K)}&i=${i}`).then(r=>r.json());
+const K=prompt('wow'),q=(p,i)=>fetch(`/api/c/${p}?k=${encodeURIComponent(K)}&i=${i}`).then(r=>r.json());
 let n=0,cur=0,ph=0,snd=false,ac,busy=false,opened=false;
 const S=document.getElementById('s'),H=document.getElementById('h'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
